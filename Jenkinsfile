@@ -23,10 +23,36 @@ pipeline {
                     sh '''
                         COMMIT_SHA=$(git rev-parse --short=12 HEAD)
                         docker build -f docker/backend/Dockerfile \
-                        -t supmovies-backend:$COMMIT_SHA .
+                        -t ghcr.io/sfdhafsa/supmovies-backend:$COMMIT_SHA .
+                    '''
+                }
+            }
+        }
+    
+        stage('Push backend image') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'ghcr-credentials',
+                        usernameVariable: 'GHCR_USER',
+                        passwordVariable: 'GHCR_TOKEN'
+                    )
+                ])
+                {
+                    sh '''
+                        set +x
+                        export DOCKER_CONFIG=$(mktemp -d)
+                        trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+
+                        echo "$GHCR_TOKEN" | docker login ghcr.io \
+                            --username "$GHCR_USER" --password-stdin
+
+                        COMMIT_SHA=$(git rev-parse --short=12 HEAD)
+                        docker push ghcr.io/sfdhafsa/supmovies-backend:$COMMIT_SHA
                     '''
                 }
             }
         }
     }
 }
+
