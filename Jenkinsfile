@@ -20,7 +20,11 @@ pipeline {
         stage('Build backend image') {
             steps {
                 dir('SUPCONTENT') {
-                    sh 'docker build -f docker/backend/Dockerfile -t supmovies-backend:ci .'
+                    sh '''
+                        COMMIT_SHA=$(git rev-parse --short=12 HEAD)
+                        docker build -f docker/backend/Dockerfile \
+                        -t supmovies-backend:$COMMIT_SHA .
+                    '''
                 }
             }
         }
