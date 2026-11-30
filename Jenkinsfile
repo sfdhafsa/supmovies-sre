@@ -1,16 +1,26 @@
 pipeline {
-    agent {
-        docker {
-            image 'node:26.13.1-alpine3.24'
-        }
-    }
+    agent any
 
     stages {
         stage('Backend tests') {
+            agent {
+                docker {
+                    image 'node:26.13.1-alpine3.24'
+                    reuseNode true
+                }
+            }
             steps {
                 dir('SUPCONTENT/backend') {
                     sh 'npm ci'
                     sh 'npm test'
+                }
+            }
+        }
+
+        stage('Build backend image') {
+            steps {
+                dir('SUPCONTENT') {
+                    sh 'docker build -f docker/backend/Dockerfile -t supmovies-backend:ci .'
                 }
             }
         }
