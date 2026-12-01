@@ -18,6 +18,7 @@ services:
     build:
       context: .
       dockerfile: docker/backend/Dockerfile
+      target: development
     container_name: supcontent_backend
     restart: unless-stopped
     depends_on:

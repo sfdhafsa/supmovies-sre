@@ -22,7 +22,7 @@ pipeline {
                 dir('SUPCONTENT') {
                     sh '''
                         COMMIT_SHA=$(git rev-parse --short=12 HEAD)
-                        docker build -f docker/backend/Dockerfile \
+                        docker build --target deployment -f docker/backend/Dockerfile \
                         -t ghcr.io/sfdhafsa/supmovies-backend:$COMMIT_SHA .
                     '''
                 }
