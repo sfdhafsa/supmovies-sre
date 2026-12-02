@@ -44,6 +44,18 @@ pipeline {
             }
         }
     
+        stage('Build web-client image') {
+            steps {
+                dir('SUPCONTENT') {
+                    sh '''
+                        COMMIT_SHA=$(git rev-parse --short=12 HEAD)
+                        docker build --target deployment -f docker/webclient/Dockerfile \
+                        -t ghcr.io/sfdhafsa/supmovies-web-client:$COMMIT_SHA .
+                    '''
+                }
+            }
+        }
+
         stage('Push backend image') {
             steps {
                 withCredentials([
