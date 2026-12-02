@@ -56,7 +56,7 @@ pipeline {
             }
         }
 
-        stage('Push backend image') {
+        stage('Push images') {
             steps {
                 withCredentials([
                     usernamePassword(
@@ -76,6 +76,7 @@ pipeline {
 
                         COMMIT_SHA=$(git rev-parse --short=12 HEAD)
                         docker push ghcr.io/sfdhafsa/supmovies-backend:$COMMIT_SHA
+                        docker push ghcr.io/sfdhafsa/supmovies-web-client:$COMMIT_SHA
                     '''
                 }
             }
