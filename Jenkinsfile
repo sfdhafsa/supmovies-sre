@@ -17,6 +17,21 @@ pipeline {
             }
         }
 
+        stage('Web-client tests') {
+            agent {
+                docker {
+                    image 'node:26.13.1-alpine3.24'
+                    reuseNode true
+                }
+            }
+            steps {
+                dir('SUPCONTENT/web-client') {
+                    sh 'npm ci'
+                    sh 'npm test'
+                }
+            }
+        }
+
         stage('Build backend image') {
             steps {
                 dir('SUPCONTENT') {
